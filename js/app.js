@@ -1,10 +1,10 @@
 import { ORGANIZER_EMAIL } from './config.js';
-import { createBackend, isConfigured } from './backend.js?v=20261030h';
+import { createBackend, isConfigured } from './backend.js?v=20270101a';
 import { generateRoundRobin } from './scheduler.js';
 import { computeRankings, gamesWon, gameWinner, WALKOVER, isWalkover, walkoverSide } from './ranking.js?v=20261030i';
 import { exportExcel, printReport } from './export.js?v=20261030i';
 import { loadDesk, syncDesk, fillTables, assign as deskAssign, release as deskRelease, renderDesk } from './desk.js?v=20261103d';
-import { avatar, titleChip, profileOf, openPeoplePicker, resultsHtml, PLACE_LABEL, openSaveResultsDialog, staleSaved, staleNoteHtml, savedBatch, lockedNoteHtml } from './people.js?v=20261103a';
+import { avatar, titleChip, profileOf, openPeoplePicker, resultsHtml, PLACE_LABEL, openSaveResultsDialog, staleSaved, staleNoteHtml, savedBatch, lockedNoteHtml } from './people.js?v=20270101a';
 
 const DIVISIONS = { competitive: '競賽組', fun: '歡樂成長組' };
 const FORMATS = {
@@ -222,7 +222,7 @@ function render() {
     </main>`;
 }
 
-// 英雄榜（公開頁面，所有人都能看）：正式環境在選手資料庫網站底下；本機測試連到 8769 埠
+// 英雄榜（有專屬連結就能看）：正式環境在選手資料庫網站底下；本機測試連到 8769 埠
 const hallHref = () => (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:8769/hall.html' : '/players/hall.html') + (demo ? '?demo' : '');
 
 function renderHeader() {

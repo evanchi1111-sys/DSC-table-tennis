@@ -1,5 +1,6 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ORGANIZER_EMAIL } from './config.js';
-import { peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi } from './people.js?v=20261103a';
+import { peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi } from './people.js?v=20270101a';
+import { openAccess, checkAccess, subscribeChanges } from './access.js?v=20270101a';
 
 const DEFAULT_SETTINGS = { id: 1, status: 'setup', match_format: 'best_of_3' };
 
@@ -28,7 +29,7 @@ function friendlyError(error) {
 
 async function createSupabaseBackend() {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const sb = await openAccess(createClient, SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const check = ({ data, error }) => {
     if (error) throw friendlyError(error);
@@ -54,6 +55,7 @@ async function createSupabaseBackend() {
         sb.from('matches').select('*').order('round').order('seq'),
         people.load(),
         results.load(),
+        checkAccess(),
       ]);
       return {
         settings: check(settings) || { ...DEFAULT_SETTINGS },
@@ -65,14 +67,7 @@ async function createSupabaseBackend() {
     },
     // onStatus 會在每次連上（包含斷線後自動重連）時收到 'SUBSCRIBED'，
     // 斷線時收到 'CHANNEL_ERROR' / 'TIMED_OUT' / 'CLOSED'
-    subscribe(onChange, onStatus = () => {}) {
-      const channel = sb.channel('tournament');
-      for (const table of ['settings', 'teams', 'matches', 'people']) {
-        channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
-      }
-      channel.subscribe((status) => onStatus(status));
-      return () => sb.removeChannel(channel);
-    },
+    subscribe: (onChange, onStatus) => subscribeChanges(['settings', 'teams', 'matches', 'people'], onChange, onStatus),
 
     async getUser() {
       const { data } = await sb.auth.getSession();
